@@ -11,6 +11,19 @@ import { PhoneIncoming, ArrowUpRight, CalendarClock, CheckCircle2, Clock3, UserC
 import TimyButton from '../timy/TimyButton'
 import { dispositionLabel } from '../../utils/dispositions'
 
+// Representative pop-ups are switched OFF (Dec 2026 — reps found the
+// full-screen interruptions too disruptive). All of the pop-up code below is
+// intentionally kept; flip a flag back to `true` to bring that pop-up back.
+//   • LEAD_ASSIGNMENT_POPUP_ENABLED — the "New Lead Assigned" modal shown when
+//     a lead is assigned/transferred to the rep (socket + reload catch-up).
+//   • FOLLOW_UP_DUE_POPUP_ENABLED — the "Follow-up Due In 30 Minutes" modal
+//     (polls /follow-ups/notifications/next every minute).
+// While a flag is off nothing is fetched, polled or shown for that pop-up, so
+// the backend's prompt state (lastPromptAt / assignmentAcknowledged) is left
+// untouched and simply picks up where it was if the pop-up is re-enabled.
+const LEAD_ASSIGNMENT_POPUP_ENABLED = false
+const FOLLOW_UP_DUE_POPUP_ENABLED = false
+
 type PendingAssignment = {
   leadId: string
   leadName: string
@@ -47,6 +60,7 @@ export default function Layout() {
   const currentAssignment = assignmentQueue[0] ?? null
 
   const pushAssignment = useCallback((item: PendingAssignment) => {
+    if (!LEAD_ASSIGNMENT_POPUP_ENABLED) return
     setAssignmentQueue((prev) => {
       if (prev.some((a) => a.leadId === item.leadId)) return prev
       return [...prev, item]
@@ -71,6 +85,7 @@ export default function Layout() {
 
   // Fetch any pending assignments on mount (for page reload persistence)
   useEffect(() => {
+    if (!LEAD_ASSIGNMENT_POPUP_ENABLED) return
     if (!user?.id || user.role !== 'representative') return
 
     leadsAPI.getPendingAssignments().then((res) => {
@@ -147,7 +162,7 @@ export default function Layout() {
   }, [socket, user?.id, user?.role, incomingCall?._id, pushAssignment])
 
   useEffect(() => {
-    if (user?.role !== 'representative' || !featureControls.followUpReminders) {
+    if (!FOLLOW_UP_DUE_POPUP_ENABLED || user?.role !== 'representative' || !featureControls.followUpReminders) {
       setFollowUpPopup(null)
       return
     }

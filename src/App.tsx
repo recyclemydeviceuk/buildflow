@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate, useParams } from 'react-router-dom'
 import Layout from './components/layout/Layout'
 import FeatureGuard from './components/layout/FeatureGuard'
 import Login from './pages/Login'
@@ -28,6 +28,14 @@ import { SocketProvider } from './context/SocketContext'
 import { FeatureControlsProvider } from './context/FeatureControlsContext'
 
 export type UserRole = 'manager' | 'representative'
+
+// Remount the lead detail page for every lead id. Prev / Next on the detail
+// page swaps the :id param on the same route, and without a key React would
+// keep the previous lead's drafts, modals and call state around.
+function LeadDetailRoute() {
+  const { id } = useParams()
+  return <LeadDetail key={id} />
+}
 
 function AppRoutes() {
   const { user, isLoading } = useAuth()
@@ -65,7 +73,7 @@ function AppRoutes() {
               swallowed as an :id param. */}
           <Route path="leads/failed" element={<LeadList mode="failed" />} />
           <Route path="leads/future" element={<LeadList mode="future" />} />
-          <Route path="leads/:id" element={<LeadDetail />} />
+          <Route path="leads/:id" element={<LeadDetailRoute />} />
 
           {/* Follow-up routes — gated by followUpReminders */}
           <Route

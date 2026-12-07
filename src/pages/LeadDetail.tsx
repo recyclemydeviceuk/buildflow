@@ -14,6 +14,7 @@ import PostCallFeedbackModal from '../components/leads/PostCallFeedbackModal'
 import RecordingPlayer from '../components/calls/RecordingPlayer'
 import RepresentativePicker, { type RepresentativePickerOption } from '../components/leads/RepresentativePicker'
 import LeadFilesSection from '../components/leads/LeadFilesSection'
+import LeadPrevNextNav from '../components/leads/LeadPrevNextNav'
 import CreatedAtEditor, { formatDateTimeLocalInput } from '../components/leads/CreatedAtEditor'
 import CallReminderModal from '../components/reminders/CallReminderModal'
 import WhatsAppIcon from '../components/common/WhatsAppIcon'
@@ -993,8 +994,24 @@ export default function LeadDetail() {
 
   if (loading || !lead) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center">
-        <p className="text-[#94A3B8] italic">Loading lead details...</p>
+      <div className="min-h-screen bg-[#F8FAFC] flex flex-col">
+        {/* Keep Back + Prev/Next in place while the next lead loads, so
+            stepping through leads doesn't make the controls jump around. */}
+        <div className="bg-white border-b border-[#E2E8F0] px-5 py-2.5 sticky top-0 z-20">
+          <div className="flex items-center gap-3">
+            <button onClick={() => navigate(backTo)} className="p-1 rounded-lg hover:bg-[#F1F5F9] text-[#475569] transition-colors">
+              <ArrowLeft size={15} />
+            </button>
+            <div className="flex-1 min-w-0">
+              <div className="h-4 w-40 rounded bg-[#F1F5F9] animate-pulse" />
+              <div className="h-3 w-64 rounded bg-[#F8FAFC] animate-pulse mt-1.5" />
+            </div>
+            {id && <LeadPrevNextNav leadId={id} from={backTo} />}
+          </div>
+        </div>
+        <div className="flex-1 flex items-center justify-center">
+          <p className="text-[#94A3B8] italic">Loading lead details...</p>
+        </div>
       </div>
     )
   }
@@ -1331,6 +1348,7 @@ export default function LeadDetail() {
               </div>
             )
           })()}
+          {id && <LeadPrevNextNav leadId={id} from={backTo} />}
         </div>
       </div>
 

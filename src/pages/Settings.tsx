@@ -2325,7 +2325,7 @@ const reps = teamMembers.filter((member) => member.role === 'representative' && 
             <>
               <li>City rules are checked first. Leads from a matched city go straight to the chosen rep.</li>
               <li>All other leads round-robin across active reps — the one who has waited longest gets the next lead.</li>
-              <li>The rep sees a "New Lead Assigned" popup the moment they're auto-assigned.</li>
+              <li>The lead shows up in the rep's Leads list the moment they're auto-assigned.</li>
               <li>Reps placing a dialer call still self-own that lead. Incoming call leads go to whoever answered.</li>
             </>
           ) : (
@@ -2377,7 +2377,7 @@ const reps = teamMembers.filter((member) => member.role === 'representative' && 
         items: [
           { key: 'smsEnabled', label: 'SMS', desc: 'Enable sending SMS messages to leads directly from the lead detail page.', badge: 'Requires Exotel SMS' },
           { key: 'whatsappEnabled', label: 'WhatsApp', desc: 'Enable WhatsApp messaging integration for lead communication.', badge: 'Requires Integration' },
-          { key: 'followUpReminders', label: 'Follow-up Reminders', desc: 'Show follow-up due popups to representatives when a follow-up is scheduled.' },
+          { key: 'followUpReminders', label: 'Follow-up Reminders', desc: 'Show the Follow-ups and Reminders pages so the team can track scheduled follow-ups.' },
         ],
       },
       {

@@ -25,6 +25,7 @@ import { openWhatsAppChat, sanitizePhoneForWhatsApp } from '../utils/whatsapp'
 import { useAuth } from '../context/AuthContext'
 import { useSocket } from '../context/SocketContext'
 import { LEAD_FIELDS_STORAGE_KEY, LEAD_FIELDS_UPDATED_EVENT } from '../utils/leadFields'
+import { createLeadNavContext, saveLeadNavContext, type LeadNavState } from '../utils/leadNavigation'
 import { settingsAPI } from '../api/settings'
 import { useFeatureControls } from '../context/FeatureControlsContext'
 import { DISPOSITION_OPTIONS, LEGACY_DISPOSITIONS, dispositionLabel } from '../utils/dispositions'
@@ -713,9 +714,31 @@ export default function LeadList({ mode = 'active' }: LeadListProps = {}) {
       // Also mirror it into sessionStorage so a hard-refresh of the detail
       // page doesn't lose the source — router state evaporates on reload.
       try { window.sessionStorage.setItem('buildflow:lead-detail-source', location.pathname) } catch { /* ignore */ }
-      navigate(`/leads/${leadId}`, { state: { from: location.pathname } })
+
+      // Hand the detail page the leads in the order shown here (plus the
+      // query behind them) so its Prev / Next arrows can step through this
+      // list — and fetch further pages with the same filters at either end.
+      const listParams = buildLeadParams(1)
+      const isPaginated = paginationMode === 'on'
+      const shownLeads = isPaginated ? leads : infiniteLeads
+      const loadedLastPage = isPaginated ? pagination.page : infinitePage
+      const navContext = createLeadNavContext({
+        source: location.pathname,
+        entries: shownLeads.map((lead) => ({ id: lead._id, name: lead.name })),
+        params: listParams,
+        limit: Number(listParams.limit) || 30,
+        firstPage: isPaginated ? pagination.page : 1,
+        lastPage: loadedLastPage,
+        totalPages: isPaginated || hasMore ? Math.max(pagination.pages, loadedLastPage) : loadedLastPage,
+        total: pagination.total,
+      })
+      saveLeadNavContext(navContext)
+
+      navigate(`/leads/${leadId}`, {
+        state: { from: location.pathname, navContextId: navContext.contextId } satisfies LeadNavState,
+      })
     },
-    [mode, filtersSignature, paginationMode, leads, pagination, infiniteLeads, infinitePage, hasMore, navigate, location.pathname]
+    [mode, filtersSignature, paginationMode, leads, pagination, infiniteLeads, infinitePage, hasMore, navigate, location.pathname, buildLeadParams]
   )
 
   const fetchLeads = useCallback(
