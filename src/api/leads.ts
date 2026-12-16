@@ -100,9 +100,18 @@ export interface Lead {
   utmTerm?: string | null
   utmContent?: string | null
   googleClickId?: string | null
-  /** External platform lead identifier (set by Make.com webhook — Meta leadgen id, WhatsApp msg id, etc.) */
+  /** Lead id on the platform it came from (Meta leadgen id, Google Ads lead id, …) */
   externalId?: string | null
   metaLeadId?: string | null
+  metaAdId?: string | null
+  metaAdName?: string | null
+  metaAdsetId?: string | null
+  metaAdsetName?: string | null
+  metaFormId?: string | null
+  metaFormName?: string | null
+  metaPlatform?: string | null
+  metaOrganic?: boolean | null
+  metaCreatedAt?: string | null
   /** All raw form fields captured from the website submission (label → value) */
   websiteFormData?: Record<string, string> | null
   createdAt: string

@@ -17,6 +17,7 @@ import AuditLogConnected from './pages/AuditLogConnected'
 import LeadTransferHistory from './pages/LeadTransferHistory'
 import Settings from './pages/Settings'
 import Integrations from './pages/IntegrationsConnected'
+import MetaAds from './pages/MetaAds'
 import AnalyticsConnected from './pages/AnalyticsConnected'
 import CallLog from './pages/CallLog'
 import Dialer from './pages/Dialer'
@@ -128,6 +129,7 @@ function AppRoutes() {
           )}
 
           {role === 'manager' && <Route path="integrations" element={<Integrations />} />}
+          {role === 'manager' && <Route path="meta-ads" element={<MetaAds />} />}
 
           {/* Analytics — manager only + gated by analyticsAccess */}
           {role === 'manager' && (

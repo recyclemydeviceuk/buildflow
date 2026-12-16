@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { CheckCircle2, Globe, Phone, Facebook, Search, Instagram, MessageCircle, Loader2 } from 'lucide-react'
 import { integrationsAPI, type Integration } from '../api/integrations'
+import { metaAPI } from '../api/meta'
 
 type IntegrationCard = {
   key: string
@@ -9,7 +10,7 @@ type IntegrationCard = {
   icon: typeof Globe
   accent: string
   gradient: string
-  isConnected: (list: Integration[]) => boolean
+  isConnected: (list: Integration[], metaWorking: boolean) => boolean
 }
 
 const CARDS: IntegrationCard[] = [
@@ -38,8 +39,7 @@ const CARDS: IntegrationCard[] = [
     icon: Facebook,
     accent: '#1877F2',
     gradient: 'linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%)',
-    isConnected: (list) =>
-      list.some((i) => i.provider.toLowerCase() === 'meta' && i.status === 'connected'),
+    isConnected: (_list, metaWorking) => metaWorking,
   },
   {
     key: 'instagram',
@@ -48,12 +48,7 @@ const CARDS: IntegrationCard[] = [
     icon: Instagram,
     accent: '#E1306C',
     gradient: 'linear-gradient(135deg, #F58529 0%, #DD2A7B 50%, #8134AF 100%)',
-    isConnected: (list) =>
-      list.some(
-        (i) =>
-          (i.provider.toLowerCase() === 'instagram' || i.provider.toLowerCase() === 'meta') &&
-          i.status === 'connected'
-      ),
+    isConnected: (_list, metaWorking) => metaWorking,
   },
   {
     key: 'whatsapp',
@@ -83,13 +78,19 @@ const CARDS: IntegrationCard[] = [
 
 export default function IntegrationsConnected() {
   const [integrations, setIntegrations] = useState<Integration[]>([])
+  const [metaWorking, setMetaWorking] = useState(false)
   const [loading, setLoading] = useState(true)
 
   const refresh = async () => {
     setLoading(true)
     try {
-      const res = await integrationsAPI.getIntegrations()
+      const [res, meta] = await Promise.all([
+        integrationsAPI.getIntegrations(),
+        metaAPI.getStatus().catch(() => null),
+      ])
       if (res.success) setIntegrations(res.data)
+      // Facebook and Instagram lead ads arrive through the same Meta feed.
+      setMetaWorking(Boolean(meta?.data.leads.ready && meta.data.leads.lastPollAt && !meta.data.leads.lastPollError))
     } finally {
       setLoading(false)
     }
@@ -103,9 +104,9 @@ export default function IntegrationsConnected() {
     () =>
       CARDS.map((card) => ({
         ...card,
-        connected: card.isConnected(integrations),
+        connected: card.isConnected(integrations, metaWorking),
       })),
-    [integrations]
+    [integrations, metaWorking]
   )
 
   const workingCount = cards.filter((c) => c.connected).length

@@ -3,7 +3,7 @@ import { NavLink, useLocation } from 'react-router-dom'
 import {
   LayoutDashboard, Users, Bell, BarChart2,
   FileText, Shield, Settings, Link2, BarChart3, Phone, LogOut, CalendarClock, Calculator,
-  ChevronLeft, ChevronRight, Grid3x3, UserX, FolderOpen, ArrowRightLeft, Hourglass
+  ChevronLeft, ChevronRight, Grid3x3, UserX, FolderOpen, ArrowRightLeft, Hourglass, Megaphone
 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { UserRole } from '../../App'
@@ -29,6 +29,7 @@ const managerNav = [
   { label: 'Follow Ups', icon: CalendarClock, path: '/follow-ups' },
   { label: 'Call Reminders', icon: Bell, path: '/reminders' },
   { label: 'Analytics', icon: BarChart3, path: '/analytics' },
+  { label: 'Meta Ads', icon: Megaphone, path: '/meta-ads' },
   { label: 'Performance', icon: BarChart2, path: '/performance' },
   { label: 'Reports', icon: FileText, path: '/reports' },
   { label: 'Media Library', icon: FolderOpen, path: '/media' },

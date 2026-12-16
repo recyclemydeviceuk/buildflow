@@ -46,6 +46,8 @@ const EXPORTABLE_FIELDS = [
   { key: 'plotOwned', label: 'Plot Owned', default: false },
   { key: 'buildType', label: 'Build Type', default: false },
   { key: 'campaign', label: 'Campaign', default: false },
+  { key: 'metaAdsetName', label: 'Ad Set', default: false },
+  { key: 'metaAdName', label: 'Ad', default: false },
   { key: 'meetingType', label: 'Meeting Type', default: false },
   { key: 'meetingLocation', label: 'Meeting Location', default: false },
   { key: 'failedReason', label: 'Failed Reason', default: false },

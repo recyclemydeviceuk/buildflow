@@ -101,6 +101,9 @@ const getCallSecondaryLabel = (call?: Call | null) => {
   return call.exophoneNumber || call.phone
 }
 
+// Meta's short codes for where the ad was shown.
+const META_PLATFORMS: Record<string, string> = { fb: 'Facebook', ig: 'Instagram' }
+
 const formatLeadCreatedAtLabel = (value?: string | null) => {
   if (!value) return 'Unknown'
 
@@ -1275,33 +1278,14 @@ export default function LeadDetail() {
             <div className="flex items-center gap-2.5">
               <h1 className="text-sm font-bold text-[#0F172A]">{lead.name}</h1>
               <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#EFF6FF] text-[#1D4ED8]">{lead.source}</span>
-              {(() => {
-                // "via Make.com" should only appear for sources that ACTUALLY route
-                // through the Make.com bridge. Anything with a dedicated native
-                // webhook (Website, Google ADS, LinkedIn) is ingested directly by
-                // BuildFlow — NOT through Make — even though Make can populate
-                // externalId as a side effect in some scenarios. Explicit exclude
-                // list keeps the badge honest.
-                const src = (lead.source || '').toLowerCase().trim()
-                const NATIVE_WEBHOOK_SOURCES = new Set([
-                  'website',
-                  'manual',
-                  'direct',
-                  'referral',
-                  'google ads',
-                  'google-ads',
-                  'linkedin',
-                ])
-                if (!lead.externalId || NATIVE_WEBHOOK_SOURCES.has(src)) return null
-                return (
-                  <span
-                    title="This lead was ingested via the Make.com automation bridge"
-                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[9px] font-bold bg-[#F5F3FF] text-[#6D28D9] border border-[#DDD6FE] uppercase tracking-wide"
-                  >
-                    via Make.com
-                  </span>
-                )
-              })()}
+              {lead.metaLeadId && (
+                <span
+                  title="This lead came from a Facebook or Instagram lead form"
+                  className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[#F5F3FF] text-[#6D28D9] border border-[#DDD6FE]"
+                >
+                  From Meta form
+                </span>
+              )}
             </div>
             <p className="text-xs text-[#94A3B8] mt-0.5">Lead ID: {lead._id} · Created {formatLeadCreatedAtLabel(lead.createdAt)}</p>
           </div>
@@ -2237,7 +2221,19 @@ export default function LeadDetail() {
               { label: 'Google BRAID (gbraid)',   value: fd['gbraid'] || '', mono: true },
               { label: 'Web BRAID (wbraid)',      value: fd['wbraid'] || '', mono: true },
               { label: 'Landing Page', value: fd['landing_page'] || '', url: true },
-              { label: 'Form / Campaign', value: lead.campaign || fd['form_name'] || fd['campaign'] || '' },
+              {
+                label: lead.metaLeadId ? 'Campaign' : 'Form / Campaign',
+                value: lead.campaign || fd['form_name'] || fd['campaign'] || '',
+              },
+              { label: 'Campaign ID', value: lead.metaLeadId ? lead.campaignId || '' : '', mono: true },
+              { label: 'Ad Set', value: lead.metaAdsetName || '' },
+              { label: 'Ad Set ID', value: lead.metaAdsetId || '', mono: true },
+              { label: 'Ad', value: lead.metaAdName || '' },
+              { label: 'Ad ID', value: lead.metaAdId || '', mono: true },
+              { label: 'Lead Form', value: lead.metaFormName || '' },
+              { label: 'Platform', value: META_PLATFORMS[lead.metaPlatform || ''] || lead.metaPlatform || '' },
+              { label: 'Submitted', value: lead.metaCreatedAt ? formatLeadCreatedAtLabel(lead.metaCreatedAt) : '' },
+              { label: 'Meta Lead ID', value: lead.metaLeadId || '', mono: true },
             ].filter(r => r.value)
 
             const hasFormData    = formDataEntries.length > 0
@@ -2249,7 +2245,9 @@ export default function LeadDetail() {
                 {/* Header */}
                 <div className="flex items-center gap-2 px-3 py-2.5 border-b border-[#F1F5F9] bg-[#F8FAFC]">
                   <div className="w-1 h-3 bg-[#0EA5E9] rounded-full" />
-                  <h2 className="text-xs font-bold text-[#0F172A]">Website Form Submission</h2>
+                  <h2 className="text-xs font-bold text-[#0F172A]">
+                    {lead.metaLeadId ? 'Meta Lead Form' : 'Website Form Submission'}
+                  </h2>
                   <div className="ml-auto flex items-center gap-1.5">
                     {hasFormData && (
                       <span className="text-[9px] font-bold text-[#475569] bg-white border border-[#E2E8F0] px-2 py-0.5 rounded-full uppercase tracking-wider">
@@ -2270,7 +2268,7 @@ export default function LeadDetail() {
                   {hasFormData && (
                     <div>
                       <p className="text-[9px] font-bold text-[#94A3B8] uppercase tracking-widest mb-2 px-0.5">
-                        What the visitor submitted
+                        {lead.metaLeadId ? 'What the customer answered' : 'What the visitor submitted'}
                       </p>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
                         {formDataEntries.map(([key, value]) => {
