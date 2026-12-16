@@ -186,6 +186,8 @@ export default function LeadDetail() {
   const { socket, connected } = useSocket()
   // Whether this user type ever needs the representative list (for picker & "Calling As" selector)
   const isRepOrManager = user?.role === 'manager' || user?.role === 'representative'
+  // Campaign, ad set and ad details are for managers only.
+  const canSeeAds = user?.role === 'manager'
   const [lead, setLead] = useState<Lead | null>(null)
   const [loading, setLoading] = useState(true)
   const featureControls = useFeatureControls()
@@ -1278,7 +1280,7 @@ export default function LeadDetail() {
             <div className="flex items-center gap-2.5">
               <h1 className="text-sm font-bold text-[#0F172A]">{lead.name}</h1>
               <span className="px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#EFF6FF] text-[#1D4ED8]">{lead.source}</span>
-              {lead.metaLeadId && (
+              {canSeeAds && lead.metaLeadId && (
                 <span
                   title="This lead came from a Facebook or Instagram lead form"
                   className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-[#F5F3FF] text-[#6D28D9] border border-[#DDD6FE]"
@@ -2211,7 +2213,7 @@ export default function LeadDetail() {
             // Attribution: merge dedicated lead model UTM fields with websiteFormData tracking keys
             // Lead model fields take priority (they're the canonical stored value)
             const fd = lead.websiteFormData ?? {}
-            const attributionRows: { label: string; value: string; mono?: boolean; url?: boolean }[] = [
+            const attributionRows: { label: string; value: string; mono?: boolean; url?: boolean }[] = !canSeeAds ? [] : [
               { label: 'UTM Source',   value: lead.utmSource   || fd['utm_source']   || '' },
               { label: 'UTM Medium',   value: lead.utmMedium   || fd['utm_medium']   || '' },
               { label: 'UTM Campaign', value: lead.utmCampaign || fd['utm_campaign'] || '' },
@@ -2246,7 +2248,7 @@ export default function LeadDetail() {
                 <div className="flex items-center gap-2 px-3 py-2.5 border-b border-[#F1F5F9] bg-[#F8FAFC]">
                   <div className="w-1 h-3 bg-[#0EA5E9] rounded-full" />
                   <h2 className="text-xs font-bold text-[#0F172A]">
-                    {lead.metaLeadId ? 'Meta Lead Form' : 'Website Form Submission'}
+                    {!lead.metaLeadId ? 'Website Form Submission' : canSeeAds ? 'Meta Lead Form' : 'Lead Form'}
                   </h2>
                   <div className="ml-auto flex items-center gap-1.5">
                     {hasFormData && (
