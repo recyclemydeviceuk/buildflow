@@ -383,7 +383,7 @@ export default function MetaAds() {
                       {feed.ready && (
                         <Line ok={feed.instant ? true : null}>
                           <b>Instant delivery:</b>{' '}
-                          {feed.instant ? `On. Last lead pushed ${when(feed.lastWebhookAt)}` : 'Off. New leads arrive within about a minute'}
+                          {feed.instant ? `On. Last lead pushed ${when(feed.lastWebhookAt)}` : 'Off. The CRM checks Meta every 5 seconds instead'}
                         </Line>
                       )}
                       {feed.adDetailsError && (
